@@ -5,10 +5,10 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#17181b">
 <link rel="icon" href="/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/fonts.css">
 <link rel="stylesheet" href="elevate.css?v=20260704m5">
 <script src="dialog.js"></script>
+<script src="live.js?v=1"></script>
 <script src="motion.js?v=20260704m4" defer></script>
 <script src="ambient.js?v=20260704m4" defer></script>
 <style>
@@ -285,6 +285,7 @@
   <span class="sect">— Client Portal</span>
   <div class="right">
     <span class="who mono" id="whoAmI"></span>
+    <button class="p-btn" id="changePw">Password</button>
     <button class="p-btn" id="signOut">Sign out</button>
   </div>
   <nav class="mobile-primary-nav mobile-only-nav" aria-label="Primary">
@@ -388,6 +389,15 @@ document.getElementById("gateForm").addEventListener("submit",function(e){
       err.textContent=(x&&x.error==="Invalid credentials")?"Unknown email or wrong password — your access is set up by the studio."
         :((x&&x.error)||"Could not reach the studio server."); });
 });
+document.getElementById("changePw").addEventListener("click",function(){
+  eleveUI.prompt("Enter your current password.",{title:"Change password",type:"password",ok:"Continue"}).then(function(cur){
+    if(!cur) return;
+    return eleveUI.prompt("Choose a new password, 8 characters or more. Your other devices will be signed out.",{title:"Change password",type:"password",ok:"Save password"}).then(function(next){
+      if(!next) return;
+      return api("/auth/password","POST",{current:cur,next:next}).then(function(j){ localStorage.setItem(TK,j.token); eleveUI.toast("Password changed ✓"); });
+    });
+  }).catch(function(x){ eleveUI.alert((x&&x.error)||"Could not change the password. Please try again.",{title:"Change password"}); });
+});
 document.getElementById("signOut").addEventListener("click",function(){
   eleveUI.confirm("Sign out of the portal? This also signs you out of the room builder's cloud saves.",{title:"Sign out",ok:"Sign out"})
     .then(function(ok){ if(ok){ try{localStorage.removeItem(TK);}catch(e){} location.reload(); } });
@@ -415,17 +425,17 @@ function startLive(){
      no reload needed. The slow poll below is only a safety net. */
   if(window.EventSource&&tok()){
     try{ if(esrc) esrc.close(); }catch(e){}
-    esrc=new EventSource(base+"/api/portal/events?t="+encodeURIComponent(tok()));
-    esrc.onmessage=function(ev){
+    esrc=eleveLive(base,"/api/portal/events",tok,function(ev){
       var d=null; try{ d=JSON.parse(ev.data); }catch(e){}
       if(!d||!P||d.updatedAt!==P.updatedAt) refresh();
-    };
+    });
   }
   clearInterval(pollT);
   pollT=setInterval(function(){ if(document.visibilityState==="visible") refresh(); },20000);
 }
 document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="visible"&&P) refresh(); });
 function boot(){
+  if(!tok()) return showGate();
   api("/portal").then(function(j){
     P=j.portal; ME=j.user;
     gate.hidden=true; off.style.display="none"; app.hidden=false;

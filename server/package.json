@@ -1,8 +1,8 @@
 {
   "name": "eleve-server",
-  "version": "1.0.0",
+  "version": "2.2.0",
   "private": true,
-  "description": "Elevé content API + static host",
+  "description": "Elev\u00e9 content API + static host",
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
@@ -13,5 +13,11 @@
     "express": "^4.19.2",
     "pg": "^8.16.0",
     "stripe": "^22.3.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "overrides": {
+    "qs": "^6.16.1"
   }
 }

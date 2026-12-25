@@ -5,18 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <script src="mobile-lite.js?v=20260704m4"></script>
 <title>Elevé — Where Space Becomes Emotion</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
-    "cannon-es": "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
-  }
-}
-</script>
+<link rel="stylesheet" href="vendor/fonts.css">
+<script src="vendor/importmap.js"></script>
 <script src="cms.js?v=2"></script>
 <script src="motion.js?v=20260704m4" defer></script>
 <style>
@@ -607,7 +597,7 @@
           <div class="socials"><span class="glass">IG</span><span class="glass">Be</span><span class="glass">Li</span><span class="glass">Pin</span></div>
         </div>
       </div>
-      <form class="glass-strong reveal e-ticks" id="contactForm">
+      <form class="glass-strong reveal e-ticks" id="contactForm"><input type="text" id="hpContact" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <div class="field"><label for="cName">01 — Name</label><input id="cName" type="text" required placeholder="Your name" /></div>
         <div class="field"><label for="cEmail">02 — Email</label><input id="cEmail" type="email" required placeholder="you@email.com" /></div>
         <div class="field"><label for="cMsg">03 — Project</label><textarea id="cMsg" rows="4" required placeholder="Tell us about your space…"></textarea></div>
@@ -695,7 +685,7 @@
     d.href = "gallery.html?book="+encodeURIComponent(p.i);
     var img=safeHomeImageUrl(p.img);
     d.innerHTML =
-      '<div class="img" style="'+(img?"background-image:url('"+img+"');background-size:cover;background-position:center":"background:"+p.g)+'"></div>'+
+      '<div class="img" style="'+(img?"background-image:url('"+img+"');background-size:cover;background-position:center":"background:"+(/^(?:linear|radial)-gradient\([^"'<>;\\]*\)$|^#[0-9a-f]{3,8}$/i.test(String(p.g||""))?p.g:"#c9cdd4"))+'"></div>'+
       '<div class="shade"></div>'+
       '<span class="p-idx">0'+(pi+1)+' / 0'+projects.length+'</span>'+
       '<div class="base"><span class="badge">'+homeEsc(p.tag)+'</span><h3>'+homeEsc(p.name)+'</h3></div>'+
@@ -1271,7 +1261,7 @@ document.addEventListener("click",function(e){var a=e.target.closest?e.target.cl
     var btn=document.getElementById("submitBtn"), st=document.getElementById("cStatus");
     var name=(document.getElementById("cName").value||"").trim(), email=(document.getElementById("cEmail").value||"").trim(), msg=(document.getElementById("cMsg").value||"").trim();
     btn.disabled=true; btn.textContent="Sending…";
-    fetch(apibase+"/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,email:email,message:msg})})
+    fetch(apibase+"/api/contact",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,email:email,message:msg,website:(document.getElementById("hpContact")||{}).value||""})})
       .then(function(r){ return r.ok?r.json():r.json().then(function(x){throw x;}); })
       .then(function(){ form.reset(); btn.textContent="Sent ✓"; if(st){ st.style.color="var(--ink)"; st.textContent="Thank you "+name+" — your message reached the studio."; } setTimeout(function(){ btn.disabled=false; btn.textContent="Send message"; },4000); })
       .catch(function(err){ btn.disabled=false; btn.textContent="Send message"; if(st){ st.style.color="#c0392b"; st.textContent=(err&&err.error)||"Could not send right now — please email us directly at the address shown."; } });

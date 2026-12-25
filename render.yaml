@@ -11,7 +11,7 @@ services:
     plan: free
     region: virginia   # same region as the Neon database
     rootDir: server
-    buildCommand: npm install
+    buildCommand: npm ci --omit=dev
     startCommand: node server.js
     healthCheckPath: /healthz
     envVars:

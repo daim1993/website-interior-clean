@@ -18,6 +18,18 @@ SUPPORT_EMAIL=support@your-domain.example
 
 Use `DATABASE_URL` for real deployments. Local JSON storage is useful for development, but a hosted disk can disappear on free or ephemeral platforms.
 
+The server refuses to start in production, or on any non-local address, with a missing or default `SECRET` or `ADMIN_PASSWORD`.
+
+## Security Notes
+
+- Pages send a Content-Security-Policy with a hash for each inline script. The server works these out by itself, so no action is needed after editing a page. Inline handlers such as `onclick="..."` do not run: use `addEventListener`.
+- Changing `ADMIN_PASSWORD` or `SECRET` signs out every master session. Changing a user's password signs that user out everywhere.
+- The first account on an empty production server needs the master password: sign in to the CMS with it and create the account there.
+- Only an admin can manage staff accounts and privileges. Staff with the "accounts" switches manage client accounts only.
+- The Postgres certificate is verified. For a provider with a self-signed certificate, set `PGSSL_ALLOW_SELF_SIGNED=1`.
+- If `db.json` is damaged, the server keeps the damaged copy and restores the newest backup. It never starts empty over it.
+- Docker: build from the project folder with `docker build -f server/Dockerfile .`
+
 ## Payments
 
 Stripe checkout is wired but needs real credentials:

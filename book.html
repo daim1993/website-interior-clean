@@ -3,8 +3,7 @@
 <meta property="og:title" content="Book a consultation — Elevé"><meta name="theme-color" content="#17181b">
 <script src="mobile-lite.js?v=20260704m4"></script>
 <link rel="icon" href="/favicon.svg"><link rel="manifest" href="/site.webmanifest">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/fonts.css">
 <link rel="stylesheet" href="elevate.css?v=20260704m4">
 <style>
  *{box-sizing:border-box;border-radius:0!important}
@@ -59,7 +58,7 @@
      <span>Studio <b>Lisbon</b></span><span>Reply <b>&lt; 24 h</b></span><span>Worldwide <b>Remote OK</b></span>
    </div>
   </div>
-  <form id="bookForm" data-reveal="right" style="--d:.3s">
+  <form id="bookForm" data-reveal="right" style="--d:.3s"><input type="text" id="hpBook" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
    <div class="row"><div class="field"><label for="bName">01 — Name</label><input id="bName" required placeholder="Your name"></div><div class="field"><label for="bEmail">02 — Email</label><input id="bEmail" type="email" required placeholder="you@email.com"></div></div>
    <div class="row"><div class="field"><label for="bDate">03 — Preferred date</label><input id="bDate" type="date" required></div><div class="field"><label for="bTime">04 — Preferred time</label><select id="bTime"><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div></div>
    <div class="field"><label for="bNote">05 — About your project (optional)</label><textarea id="bNote" rows="4" placeholder="Rooms, style, timeline, budget…"></textarea></div>
@@ -95,7 +94,7 @@
     var btn=document.getElementById("bBtn"), st=document.getElementById("bStatus");
     var body={ name:val("bName"), email:val("bEmail"), date:val("bDate"), time:val("bTime"), note:val("bNote") };
     btn.disabled=true; btn.textContent="Sending…";
-    fetch(base+"/api/consult",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+    fetch(base+"/api/consult",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({website:(document.getElementById("hpBook")||{}).value||""},body))})
       .then(function(r){return r.ok?r.json():r.json().then(function(x){throw x;});})
       .then(function(){ form.reset(); btn.textContent="Requested ✓"; st.style.color="#17181b"; st.textContent="Thank you — we'll confirm your consultation by email shortly."; })
       .catch(function(err){ btn.disabled=false; btn.textContent="Request consultation"; st.style.color="#c0392b"; st.textContent=(err&&err.error)||"Could not send — start the server, or email us directly."; });

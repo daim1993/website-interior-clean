@@ -12,6 +12,18 @@ npm start
 
 Open `http://127.0.0.1:4000/`.
 
+## Room Builder
+
+| File | What it does |
+| --- | --- |
+| `builder.html`, `builder.css` | The page and its styles |
+| `builder-core.js` | Furnishing, design checks, plan generation, cost, file validation. Shared with the server |
+| `builder-draw.js` | Draws plans for the screen, PDF and PNG |
+| `builder-3d.js` | 3D view, walk-through and OBJ |
+| `builder-app.js` | The editor |
+| `builder-cloud.js` | Device autosave, cloud projects, history and sharing |
+| `vendor/` | Local copies of three.js, cannon-es, jsPDF and the fonts |
+
 ## Production Setup
 
 Copy `server/.env.example` into your deployment environment and set real values for:
