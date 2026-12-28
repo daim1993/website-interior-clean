@@ -1,0 +1,15 @@
+# Used when building from this folder: docker build -f server/Dockerfile .
+.git
+**/node_modules
+**/.env
+**/.env.*
+**/.local-secret
+**/*.log
+**/*.log.1
+server/db.json*
+server/backups
+server/portals
+server/*.test.js
+*.cmd
+*.bat
+*.command

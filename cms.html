@@ -5,9 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script src="mobile-lite.js?v=20260704m4"></script>
 <title>Elevé · Content Manager</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/fonts.css">
 <style>
   *{box-sizing:border-box;border-radius:0!important;margin:0;padding:0}
   :root{--ink:#17181b;--soft:#6b6f76;--muted:#8b8f97;--line:#d7d9de;--bg:#edeff2;--card:#f6f7f9}
@@ -287,6 +285,7 @@
  }
 </style>
 <link rel="stylesheet" href="elevate.css?v=20260704m4">
+<script src="live.js?v=1"></script>
 <script src="dialog.js"></script>
 <script src="ambient.js?v=20260704m4" defer></script>
 </head>
@@ -491,7 +490,7 @@ window.__manualHTML = `
     <p>So you can make an editor who may <i>also</i> reply to clients but never edit their portals, or a designer who can only <i>view</i> and reply but not reset anything, or give someone read-only sight of Accounts. Ticks override the role's defaults; changing the role resets the ticks to that role's defaults. Admins are always full-access and can't be limited.</p>
     <h4>Master password &amp; account rules</h4>
     <ul>
-      <li>The studio <b>master password</b> (default <code>eleve-admin</code>) is an admin fallback used from the gate. <b>Change it before going live.</b></li>
+      <li>The studio <b>master password</b> (set with <code>ADMIN_PASSWORD</code>) is an admin fallback used from the gate. <b>Change it before going live.</b></li>
       <li>Public registration is <b>closed</b> — accounts come only from the Accounts desk. Sole exception: a fresh, empty server accepts its very first sign-up as the admin (bootstrap).</li>
       <li>Passwords are salted + scrypt-hashed, never stored in plain text, and compared in constant time.</li>
       <li>Changing an account's password (or deleting it) <b>signs that person out everywhere, instantly.</b></li>
@@ -1129,7 +1128,7 @@ window.__portalDesk=function(host){
   /* ----- full client report, in the portal's own visual language — printed to PDF via the browser ----- */
   function reportHTML(D,email){
     var CUR=(D.budget&&D.budget.currency)||"€";
-    function money(n){ return CUR+Number(n||0).toLocaleString("en-US"); }
+    CUR=esc(CUR); function money(n){ return CUR+Number(n||0).toLocaleString("en-US"); }
     function fmt(t){ return t?new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"—"; }
     function chip(s,cls){ return '<span class="chip '+(cls||"")+'">'+esc(s)+'</span>'; }
     function sec(no,kick,h,body){ return '<section><p class="kick">'+no+' — '+esc(kick)+'</p><h2>'+h+'</h2>'+body+'</section>'; }
@@ -1148,7 +1147,7 @@ window.__portalDesk=function(host){
     if(rooms.length) out.push(sec("03","Moodboards","Palette, <em>room by room</em>",
       rooms.map(function(r){ return '<h3>'+esc(r.name)+'</h3><div class="swgrid">'+(r.items||[]).map(function(it){
         var re=(D.reactions||{})[it.id], mark=re&&re.like===true?" ♥":(re&&re.like===false?" ✕":"");
-        return '<div class="sw"><span class="dot" style="background:'+esc(it.sw)+'"></span><span>'+esc(it.name)+mark+'</span><span class="mut">'+esc(it.cat||"")+'</span></div>'; }).join("")+'</div>'; }).join("")));
+        return '<div class="sw"><span class="dot" style="'+esc(swCSS(it.sw))+'"></span><span>'+esc(it.name)+mark+'</span><span class="mut">'+esc(it.cat||"")+'</span></div>'; }).join("")+'</div>'; }).join("")));
     /* 04 — renders */
     var rrooms=(D.renders&&D.renders.rooms)||[];
     if(rrooms.length) out.push(sec("04","Renders","Versions &amp; <em>sign-off</em>",
@@ -1186,8 +1185,7 @@ window.__portalDesk=function(host){
     if((D.activity||[]).length) out.push(sec("09","Activity trail","Every move, <em>logged</em>",
       D.activity.slice(0,40).map(function(a){ return '<div class="row"><span class="d">'+fmt(a.t)+'</span><span class="t">'+esc(a.text)+' <span class="mut">— '+esc(a.who||a.by||"")+'</span></span></div>'; }).join("")));
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Elevé — '+esc(P.name||"Client report")+'</title>'+
-      '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'+
-      '<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">'+
+      '<link rel="stylesheet" href="'+location.origin+'/vendor/fonts.css">'+
       '<style>'+
       '*{box-sizing:border-box;margin:0}@page{margin:14mm}'+
       'body{font-family:Inter,sans-serif;color:#17181b;background:#fff;padding:2rem;max-width:860px;margin:0 auto;font-size:.88rem;line-height:1.6}'+
@@ -1216,12 +1214,11 @@ window.__portalDesk=function(host){
       '.printbar{position:fixed;top:.8rem;right:.8rem}.printbar button{font-family:"JetBrains Mono",monospace;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;padding:.6rem .9rem;border:1px solid #17181b;background:#17181b;color:#fff;cursor:pointer}'+
       '@media print{.printbar{display:none}body{padding:0}}'+
       '</style></head><body>'+
-      '<div class="printbar"><button onclick="window.print()">Print / Save as PDF</button></div>'+
+      '<div class="printbar"><button>Print / Save as PDF</button></div>'+
       '<header><p class="kick">Elevé — client report</p><h1><em>'+esc(P.name||"Untitled project")+'</em></h1>'+
       '<p class="meta">Prepared for '+esc(email)+' · Generated '+new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+'</p></header>'+
       out.join("")+
       '<footer><span>Elevé — interior architecture</span><span>Confidential · prepared for '+esc(email)+'</span></footer>'+
-      '<scr'+'ipt>window.addEventListener("load",function(){setTimeout(function(){window.print();},500);});</scr'+'ipt>'+
       '</body></html>';
   }
   var SECS=[["project","Project"],["actions","Actions"],["moodboards","Moodboards"],["renders","Renders"],["approvals","Approvals"],["materials","Materials"],["budget","Budget"],["threads","Threads"],["schedule","Schedule"],["review","Review"],["activity","Activity"]];
@@ -1303,6 +1300,9 @@ window.__portalDesk=function(host){
       var w=window.open("","_blank");
       if(!w){ eleveUI.alert("Your browser blocked the report window — allow pop-ups for this site and try again.",{title:"Client report"}); return; }
       w.document.write(reportHTML(cur.doc,cur.email||"")); w.document.close();
+      /* the page's security policy blocks scripts inside the report, so the buttons are driven from here */
+      var pb=w.document.querySelector(".printbar button"); if(pb) pb.addEventListener("click",function(){ w.print(); });
+      setTimeout(function(){ try{ w.focus(); w.print(); }catch(e){} },700);
     });
     document.getElementById("pdReset").addEventListener("click",function(){
       if(!cur.uid) return;
@@ -1418,8 +1418,7 @@ window.__portalDesk=function(host){
   function live(uid){
     if(!window.EventSource||!tok()) return;
     try{ if(esrc) esrc.close(); }catch(e){}
-    esrc=new EventSource(base+"/api/admin/portal/"+uid+"/events?t="+encodeURIComponent(tok()));
-    esrc.onmessage=function(ev){
+    esrc=eleveLive(base,"/api/admin/portal/"+uid+"/events",tok,function(ev){
       var d=null; try{ d=JSON.parse(ev.data); }catch(e){}
       if(uid!==cur.uid||!cur.doc) return;
       if(d&&d.updatedAt===cur.doc.updatedAt) return; /* our own save echoing back */
@@ -1446,7 +1445,7 @@ window.__portalDesk=function(host){
         else if(nRx(cur.doc)!==nRx(prev)) eleveUI.toast("New reaction from the client");
         loadClients();
       }).catch(function(){});
-    };
+    });
   }
   function pills(){
     var D=cur.doc;
@@ -1751,7 +1750,7 @@ window.__portalDesk=function(host){
     host.innerHTML='<div class="grp"><div class="gh"><span>Client portals</span></div>'+
       '<p class="hint" style="margin:0 0 .9rem">'+esc(msg)+'</p>'+
       '<button class="btn solid" id="pdRetry">'+(authish?"Sign in as admin":"Try again")+'</button>'+
-      (authish?'<p class="hint" style="margin-top:.6rem">The admin password is the studio master password (default: eleve-admin) — not a portal account password.</p>':"")+
+      (authish?'<p class="hint" style="margin-top:.6rem">The admin password is the studio master password — not a portal account password.</p>':"")+
       '</div>';
     host.querySelector("#pdRetry").addEventListener("click",function(){ window.__portalDesk(host); });
   });
@@ -1773,7 +1772,7 @@ window.__accountsDesk=function(host){
       host.innerHTML='<div class="grp"><div class="gh"><span>Accounts</span></div>'+
         '<p class="hint" style="margin:0 0 .9rem">'+esc(msg)+'</p>'+
         '<button class="btn solid" id="accRetry">'+(authish?"Sign in as admin":"Try again")+'</button>'+
-        (authish?'<p class="hint" style="margin-top:.6rem">The admin password is the studio master password (default: eleve-admin) — not a portal account password.</p>':"")+
+        (authish?'<p class="hint" style="margin-top:.6rem">The admin password is the studio master password — not a portal account password.</p>':"")+
         '</div>';
       host.querySelector("#accRetry").addEventListener("click",function(){
         host.innerHTML='<p class="hint">One moment…</p>'; load();
@@ -1787,7 +1786,7 @@ window.__accountsDesk=function(host){
       '<div class="grp"><div class="gh"><span>Create an account</span></div>'+
         '<div class="irow" style="grid-template-columns:1.6fr 1.2fr .9fr auto;border-bottom:none;margin:0;padding:0">'+
           '<div><span class="mini">Email</span><input type="text" id="accEmail" placeholder="client@email.com"></div>'+
-          '<div><span class="mini">Password — 6+ chars</span><input type="text" id="accPass" placeholder="••••••"></div>'+
+          '<div><span class="mini">Password — 8+ chars</span><input type="text" id="accPass" placeholder="••••••"></div>'+
           '<div><span class="mini">Role</span>'+selHtml("user",ROLES).replace("<select>",'<select id="accRole">')+'</div>'+
           '<button class="btn solid" id="accGo" style="height:34px">Create</button>'+
         '</div>'+
@@ -1846,7 +1845,7 @@ window.__accountsDesk=function(host){
       });
       var bp=row.querySelector('[data-a=pass]');
       if(bp) bp.addEventListener("click",function(){
-        eleveUI.prompt("New password for "+u.email+" (6+ characters)",{title:"Set password",type:"password",ok:"Save password"}).then(function(pw){
+        eleveUI.prompt("New password for "+u.email+" (8+ characters)",{title:"Set password",type:"password",ok:"Save password"}).then(function(pw){
           if(pw==null||pw==="") return;
           if(pw.length<6) return eleveUI.alert("Password must be at least 6 characters.",{title:"Set password"});
           A("/admin/users/"+u.id,"PUT",{password:pw}).then(function(){ eleveUI.toast("Password updated ✓ — their old sessions are signed out"); })
@@ -2022,8 +2021,7 @@ window.__insightsDesk=function(host){
   var es=null, loadT=null;
   function scheduleLoad(){ if(loadT) return; loadT=setTimeout(function(){ loadT=null; if(document.getElementById("p-insights").classList.contains("on")) load(); }, 500); } /* coalesce push bursts */
   function openStream(){ if(!window.EventSource||!tok()) return; try{ if(es) es.close(); }catch(e){}
-    es=new EventSource(base+"/api/admin/insights/events?t="+encodeURIComponent(tok()));
-    es.onmessage=scheduleLoad; /* server pings the instant anything changes → refetch once */
+    es=eleveLive(base,"/api/admin/insights/events",tok,scheduleLoad); /* server pings the instant anything changes → refetch once */
   }
   load(); openStream();
   clearInterval(timer); timer=setInterval(function(){ if(document.getElementById("p-insights").classList.contains("on")&&document.visibilityState==="visible") load(); },20000); /* safety-net poll if the stream drops */

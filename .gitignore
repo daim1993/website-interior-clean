@@ -10,8 +10,11 @@ server/node_modules/
 
 # Runtime data
 server/db.json
+server/db.json.*
+server/.local-secret
 server/*.log
 server/events.log
+server/events.log.1
 server/backups/
 server/portals/
 server/*.tmp
